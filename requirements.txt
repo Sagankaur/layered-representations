@@ -1,0 +1,11 @@
+transformers>=4.40
+timm
+accelerate
+torch
+opencv-python-headless
+pillow
+matplotlib
+imageio
+scikit-image
+pandas
+numpy
