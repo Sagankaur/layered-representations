@@ -1,0 +1,89 @@
+{
+  "image_id": "street_sample",
+  "num_layers": 9,
+  "psnr": 99.99,
+  "ssim": 1.0,
+  "layers": [
+    {
+      "order_near_to_far": 0,
+      "semantic_label": "road",
+      "median_depth": 0.6157,
+      "area_ratio": 0.2426,
+      "rgba_file": "00_road_rgba.png",
+      "albedo_file": "00_road_albedo.png",
+      "shading_file": "00_road_shading.png"
+    },
+    {
+      "order_near_to_far": 1,
+      "semantic_label": "pavement-merged",
+      "median_depth": 0.3647,
+      "area_ratio": 0.0131,
+      "rgba_file": "01_pavement-merged_rgba.png",
+      "albedo_file": "01_pavement-merged_albedo.png",
+      "shading_file": "01_pavement-merged_shading.png"
+    },
+    {
+      "order_near_to_far": 2,
+      "semantic_label": "car",
+      "median_depth": 0.3098,
+      "area_ratio": 0.0345,
+      "rgba_file": "02_car_rgba.png",
+      "albedo_file": "02_car_albedo.png",
+      "shading_file": "02_car_shading.png"
+    },
+    {
+      "order_near_to_far": 3,
+      "semantic_label": "person",
+      "median_depth": 0.2784,
+      "area_ratio": 0.016,
+      "rgba_file": "03_person_rgba.png",
+      "albedo_file": "03_person_albedo.png",
+      "shading_file": "03_person_shading.png"
+    },
+    {
+      "order_near_to_far": 4,
+      "semantic_label": "tree-merged",
+      "median_depth": 0.2353,
+      "area_ratio": 0.0194,
+      "rgba_file": "04_tree-merged_rgba.png",
+      "albedo_file": "04_tree-merged_albedo.png",
+      "shading_file": "04_tree-merged_shading.png"
+    },
+    {
+      "order_near_to_far": 5,
+      "semantic_label": "unassigned_details",
+      "median_depth": 0.2118,
+      "area_ratio": 0.0007,
+      "rgba_file": "05_unassigned_details_rgba.png",
+      "albedo_file": "05_unassigned_details_albedo.png",
+      "shading_file": "05_unassigned_details_shading.png"
+    },
+    {
+      "order_near_to_far": 6,
+      "semantic_label": "traffic light",
+      "median_depth": 0.1529,
+      "area_ratio": 0.0036,
+      "rgba_file": "06_traffic_light_rgba.png",
+      "albedo_file": "06_traffic_light_albedo.png",
+      "shading_file": "06_traffic_light_shading.png"
+    },
+    {
+      "order_near_to_far": 7,
+      "semantic_label": "building-other-merged",
+      "median_depth": 0.1373,
+      "area_ratio": 0.6197,
+      "rgba_file": "07_building-other-merged_rgba.png",
+      "albedo_file": "07_building-other-merged_albedo.png",
+      "shading_file": "07_building-other-merged_shading.png"
+    },
+    {
+      "order_near_to_far": 8,
+      "semantic_label": "sky-other-merged",
+      "median_depth": 0.0039,
+      "area_ratio": 0.0504,
+      "rgba_file": "08_sky-other-merged_rgba.png",
+      "albedo_file": "08_sky-other-merged_albedo.png",
+      "shading_file": "08_sky-other-merged_shading.png"
+    }
+  ]
+}

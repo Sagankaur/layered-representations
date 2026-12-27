@@ -1,0 +1,3 @@
+image_id,domain,num_layers,psnr_dB,ssim
+restaurant_sample,photorealistic,9,99.99,1.0
+street_sample,photorealistic,9,99.99,1.0

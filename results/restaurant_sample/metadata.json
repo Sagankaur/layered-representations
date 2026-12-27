@@ -1,70 +1,89 @@
 {
   "image_id": "restaurant_sample",
-  "psnr": 23.57,
-  "ssim": 0.9817,
+  "num_layers": 9,
+  "psnr": 99.99,
+  "ssim": 1.0,
   "layers": [
     {
       "order_near_to_far": 0,
-      "semantic_label": "chair",
-      "median_depth": 0.3059,
-      "area_ratio": 0.1292,
-      "rgba_file": "00_chair_rgba.png",
-      "albedo_file": "00_chair_albedo.png",
-      "shading_file": "00_chair_shading.png"
+      "semantic_label": "cup",
+      "median_depth": 0.3255,
+      "area_ratio": 0.0013,
+      "rgba_file": "00_cup_rgba.png",
+      "albedo_file": "00_cup_albedo.png",
+      "shading_file": "00_cup_shading.png"
     },
     {
       "order_near_to_far": 1,
       "semantic_label": "floor-wood",
       "median_depth": 0.3059,
-      "area_ratio": 0.2039,
+      "area_ratio": 0.2037,
       "rgba_file": "01_floor-wood_rgba.png",
       "albedo_file": "01_floor-wood_albedo.png",
       "shading_file": "01_floor-wood_shading.png"
     },
     {
       "order_near_to_far": 2,
-      "semantic_label": "light",
-      "median_depth": 0.2941,
-      "area_ratio": 0.0397,
-      "rgba_file": "02_light_rgba.png",
-      "albedo_file": "02_light_albedo.png",
-      "shading_file": "02_light_shading.png"
+      "semantic_label": "chair",
+      "median_depth": 0.298,
+      "area_ratio": 0.1342,
+      "rgba_file": "02_chair_rgba.png",
+      "albedo_file": "02_chair_albedo.png",
+      "shading_file": "02_chair_shading.png"
     },
     {
       "order_near_to_far": 3,
-      "semantic_label": "dining table",
-      "median_depth": 0.2863,
-      "area_ratio": 0.04,
-      "rgba_file": "03_dining_table_rgba.png",
-      "albedo_file": "03_dining_table_albedo.png",
-      "shading_file": "03_dining_table_shading.png"
+      "semantic_label": "light",
+      "median_depth": 0.2941,
+      "area_ratio": 0.0396,
+      "rgba_file": "03_light_rgba.png",
+      "albedo_file": "03_light_albedo.png",
+      "shading_file": "03_light_shading.png"
     },
     {
       "order_near_to_far": 4,
-      "semantic_label": "ceiling-merged",
-      "median_depth": 0.1098,
-      "area_ratio": 0.205,
-      "rgba_file": "04_ceiling-merged_rgba.png",
-      "albedo_file": "04_ceiling-merged_albedo.png",
-      "shading_file": "04_ceiling-merged_shading.png"
+      "semantic_label": "dining table",
+      "median_depth": 0.2824,
+      "area_ratio": 0.0424,
+      "rgba_file": "04_dining_table_rgba.png",
+      "albedo_file": "04_dining_table_albedo.png",
+      "shading_file": "04_dining_table_shading.png"
     },
     {
       "order_near_to_far": 5,
-      "semantic_label": "wall-other-merged",
-      "median_depth": 0.0627,
-      "area_ratio": 0.3547,
-      "rgba_file": "05_wall-other-merged_rgba.png",
-      "albedo_file": "05_wall-other-merged_albedo.png",
-      "shading_file": "05_wall-other-merged_shading.png"
+      "semantic_label": "unassigned_details",
+      "median_depth": 0.1608,
+      "area_ratio": 0.005,
+      "rgba_file": "05_unassigned_details_rgba.png",
+      "albedo_file": "05_unassigned_details_albedo.png",
+      "shading_file": "05_unassigned_details_shading.png"
     },
     {
       "order_near_to_far": 6,
+      "semantic_label": "ceiling-merged",
+      "median_depth": 0.1059,
+      "area_ratio": 0.205,
+      "rgba_file": "06_ceiling-merged_rgba.png",
+      "albedo_file": "06_ceiling-merged_albedo.png",
+      "shading_file": "06_ceiling-merged_shading.png"
+    },
+    {
+      "order_near_to_far": 7,
+      "semantic_label": "wall-other-merged",
+      "median_depth": 0.0627,
+      "area_ratio": 0.3554,
+      "rgba_file": "07_wall-other-merged_rgba.png",
+      "albedo_file": "07_wall-other-merged_albedo.png",
+      "shading_file": "07_wall-other-merged_shading.png"
+    },
+    {
+      "order_near_to_far": 8,
       "semantic_label": "window-other",
       "median_depth": 0.051,
-      "area_ratio": 0.0134,
-      "rgba_file": "06_window-other_rgba.png",
-      "albedo_file": "06_window-other_albedo.png",
-      "shading_file": "06_window-other_shading.png"
+      "area_ratio": 0.0133,
+      "rgba_file": "08_window-other_rgba.png",
+      "albedo_file": "08_window-other_albedo.png",
+      "shading_file": "08_window-other_shading.png"
     }
   ]
 }

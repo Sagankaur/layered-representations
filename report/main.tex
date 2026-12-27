@@ -29,17 +29,17 @@ Semantic, Depth-Ordered and Intrinsic Decomposition}
 
 \begin{abstract}
 We present a training-free pipeline that decomposes a single RGB image into a stack of
-re-composable RGBA layers. Each layer carries (a) a semantic label obtained from
-panoptic segmentation, (b) a position in a near-to-far depth order obtained from
-monocular depth estimation, and (c) an approximate albedo/shading split. Panoptic
-segmentation uses Mask2Former (Swin-L, COCO) and depth uses Depth Anything V2 (Small).
-Layers are exported as clean RGBA images, re-composited far-to-near to measure
-reconstruction fidelity with PSNR and SSIM, and optionally animated with a depth-scaled
-parallax preview. On a photorealistic indoor restaurant image the pipeline reaches
-23.57\,dB PSNR and 0.9817 SSIM with seven layers. We also document a hole artifact in
-our first version and the fix introduced in the third version. Evaluation is limited to
-photorealistic images; anime and vector domains are not yet measured. Code is available
-at \url{https://github.com/[your-username]/layered-representations}.
+re-composable RGBA layers. Each layer carries (a) a semantic label from panoptic
+segmentation, (b) a position in a near-to-far depth order from monocular depth
+estimation, and (c) an approximate albedo/shading split. Panoptic segmentation uses
+Mask2Former (Swin-L, COCO) and depth uses Depth Anything V2 (Small). Layers are exported
+as clean RGBA images, re-composited far-to-near as a consistency check, and optionally
+animated with a depth-scaled parallax preview. Our first version left holes in the
+re-composition where small objects were dropped; a catch-all layer removes them. On two
+photorealistic street and restaurant images, the final version reconstructs each input
+exactly, which is a consistency check rather than a measure of layer quality. Anime and
+vector images are not evaluated. Code is available at
+\url{https://github.com/Sagankaur/layered-representations}.
 \end{abstract}
 
 \section{Introduction}
@@ -55,15 +55,15 @@ depend on multiple views, video, or per-scene optimisation.
 This project asks for a single-image version with three deliverables: (a) semantic
 grouping of layers (people, furniture, background ``stuff''); (b) depth ordering from
 near to far; and (c) an intrinsic appearance split (albedo and shading) per layer. We
-build the pipeline from pretrained foundation models so that no training is needed. Our
+build the pipeline from pretrained foundation models, so no training is needed. Our
 contributions are:
 \begin{enumerate}
   \item An end-to-end, training-free pipeline that turns one RGB image into semantically
     labelled, depth-ordered RGBA layers with per-layer albedo and shading.
-  \item A verification step that re-composites the layers and reports PSNR and SSIM
-    against the input, so that decomposition errors are measured rather than assumed.
-  \item A documented analysis of two failure modes we found while iterating: holes left
-    by dropped small objects, and unstable depth ordering when median depths tie.
+  \item A consistency check that re-composites the layers and compares them with the
+    input. We also explain why this check is weak on its own (Section~\ref{sec:exp}).
+  \item A documented analysis of two failure modes found while iterating: holes from
+    dropped small objects, and unstable ordering when median depths tie.
 \end{enumerate}
 
 \section{Related Work}
@@ -85,8 +85,8 @@ goes back to Barrow and Tenenbaum \cite{barrow1978recovering} and to Retinex the
 available in the course setting, so we use a simple heuristic (Section~\ref{sec:method}).
 
 \paragraph{Inpainting and reconstruction metrics.} Telea's fast-marching inpainting
-\cite{telea2004inpainting} fills the disoccluded background for parallax. We score
-reconstructions with PSNR and with SSIM \cite{wang2004ssim}.
+\cite{telea2004inpainting} fills the disoccluded background for parallax. We report PSNR
+and SSIM \cite{wang2004ssim} for the consistency check.
 
 \section{Method}
 \label{sec:method}
@@ -105,19 +105,18 @@ Segments with the same semantic label are merged into one layer, so ``wall'' and
 $D$, which we normalise to $[0,1]$ (larger means nearer). Each layer $\ell$ gets its
 median depth $\tilde d_\ell = \operatorname{median}_{p\in M_\ell} D(p)$. Layers are sorted
 by $(\tilde d_\ell, -a_\ell)$ in descending order, where $a_\ell$ is the layer's area
-ratio. The area term breaks ties so that small objects (for example, chairs) sit in
-front of large surfaces (for example, the floor) when their median depths coincide.
+ratio. The area term breaks ties so that small objects sit in front of large surfaces
+when their median depths coincide.
 
 \paragraph{RGBA export and intrinsic split.} Each layer is saved as an RGBA image whose
 alpha channel is the layer mask. For the intrinsic split we convert to CIELAB and use
 the $L$ channel as a luminance estimate. We smooth it with an edge-preserving bilateral
 filter to get shading $\hat{S}$, clip it to $[0.08,1]$, and set albedo
 $\hat{A} = \operatorname{clip}(I / \hat{S}, 0, 1)$. This is a heuristic, not a learned
-decomposition. It has no physical guarantee, and it is known to confuse texture with
-shading.
+decomposition. It has no physical guarantee, and it can confuse texture with shading.
 
-\paragraph{Re-composition and verification.} The clean RGBA layers are composited from
-far to near with the over operator:
+\paragraph{Re-composition check.} The clean RGBA layers are composited from far to near
+with the over operator:
 \begin{equation}
   C \leftarrow C\,(1-\alpha_\ell) + C_\ell\,\alpha_\ell, \qquad \ell = L,\ldots,1,
 \end{equation}
@@ -128,68 +127,81 @@ $t \cdot 25 \cdot \tilde d_\ell$ pixels for $t \in [-1,1]$. This gives a crude p
 effect, not a physically correct one.
 
 \section{Experiments}
-\label{sec:experiments}
+\label{sec:exp}
 
-\paragraph{Data.} The problem statement allows any image style. Our evaluation set so far
-has one photorealistic indoor scene (\texttt{restaurant\_sample}, an Unsplash photograph
-at 960$\times$640). The v3 batch configuration also lists a photorealistic street scene.
-We have not yet evaluated anime or vector images, so the domain claim in this report is
-limited to photorealistic images.
+\paragraph{Data.} The problem statement allows any image style. We evaluate two
+photorealistic images: \texttt{restaurant\_sample} (an indoor restaurant, 960$\times$640)
+and \texttt{street\_sample} (an outdoor street scene). We have not evaluated anime or
+vector images, so the domain claim in this report is limited to photorealistic images.
 
 \paragraph{Implementation.} Models are loaded from Hugging Face:
 \texttt{facebook/mask2former-swin-large-coco-panoptic} and
 \texttt{depth-anything/Depth-Anything-V2-Small-hf}. Segmentation and depth outputs are
-cached to disk so that re-runs skip inference. The code is written for Kaggle T4/P100
-GPUs and also runs on CPU, but slowly.
+cached to disk so re-runs skip inference. The pipeline was run on Kaggle with a GPU
+accelerator, using the v3 notebook (\texttt{notebooks/}) and matching the code in
+\texttt{src/}.
 
-\paragraph{Results.} Table~\ref{tab:results} reports the measured result. Figure~\ref{fig:qual}
-shows the depth map and the recomposed image.
+\paragraph{Results.} Table~\ref{tab:results} reports the re-composition check for both
+versions. Figure~\ref{fig:holes} shows the hole artifact that v3 removes.
 
 \begin{table}[h]
   \centering
-  \caption{Reconstruction quality on the evaluated image. PSNR is in dB against the input
-  image, and SSIM is computed on RGB with data range 255.}
+  \caption{Re-composition check. PSNR is in dB against the input image, computed on RGB
+  with data range 255. The v3 values are at the 99.99\,dB cap, meaning the reconstruction
+  is exact (see text).}
   \label{tab:results}
   \begin{tabular}{llrrr}
     \toprule
-    Image & Domain & Layers & PSNR (dB) $\uparrow$ & SSIM $\uparrow$ \\
+    Image & Version & Layers & PSNR (dB) $\uparrow$ & SSIM $\uparrow$ \\
     \midrule
-    restaurant\_sample & photorealistic & 7 & 23.57 & 0.9817 \\
-    street\_sample & photorealistic & \multicolumn{3}{c}{\emph{pending batch run}} \\
+    restaurant\_sample & v2 & 7 & 23.57 & 0.9817 \\
+    restaurant\_sample & v3 & 9 & 99.99 (cap) & 1.0000 \\
+    street\_sample & v3 & 9 & 99.99 (cap) & 1.0000 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \begin{figure}[h]
   \centering
-  \includegraphics[width=0.48\linewidth]{figures/depth_map.png}\hfill
-  \includegraphics[width=0.48\linewidth]{figures/recomposed.png}
-  \caption{Left: normalised depth (inferno colormap; brighter is nearer). Right: far-to-near
-  re-composition of the seven exported layers. The white and beige patches are
-  disoccluded regions that were dropped by the first version's minimum-area filter. The
-  third version adds an \texttt{unassigned\_details} layer to fill these regions.}
-  \label{fig:qual}
+  \includegraphics[width=0.48\linewidth]{figures/recomposed_v2.png}\hfill
+  \includegraphics[width=0.48\linewidth]{figures/recomposed_v3_restaurant.png}
+  \caption{Re-composition of the restaurant image. Left: v2, where small objects dropped by
+  the area threshold leave holes (white and beige patches). Right: v3, where the
+  \texttt{unassigned\_details} layer fills them.}
+  \label{fig:holes}
 \end{figure}
 
-The seven layers in the first version were, from near to far: chair, floor-wood, light,
-dining table, ceiling-merged, wall-other-merged and window-other. The chair and floor
-layers have identical median depth (0.3059). Without the area tie-breaker, their order
-would depend on sort stability.
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.48\linewidth]{figures/depth_map_restaurant.png}\hfill
+  \includegraphics[width=0.48\linewidth]{figures/recomposed_v3_street.png}
+  \caption{Left: normalised depth for the restaurant image (inferno colormap; brighter is
+  nearer). Right: v3 re-composition of the street image.}
+  \label{fig:v3}
+\end{figure}
 
-\paragraph{Discussion of the holes.} The recomposed image in Figure~\ref{fig:qual} shows
-light patches where small objects (plates, glasses) were removed by the
-area threshold. Those pixels are transparent in every layer, so the composite shows the
-background colour, which is zero before compositing. This explains why PSNR is only
-23.6\,dB despite an SSIM of 0.98: the holes cost PSNR much more than they cost SSIM. The
-v3 fix should raise PSNR, but we have not yet measured this, so we do not claim a number.
+\paragraph{Why the v3 numbers are not a quality measure.} The area ratios of the v3 layers
+sum to 1.00 for both images, so the masks partition the pixels. Compositing the clean
+RGBA layers therefore returns the input exactly, and PSNR is infinite (capped at 99.99)
+and SSIM is 1. This shows that the export drops no pixels. It does not show that the
+semantic labels, depth ordering or albedo/shading split are correct, and no ground
+truth exists for those in this project. The v2 value of 23.57\,dB was lower only because
+of the holes.
+
+\paragraph{Ordering.} Because the masks do not overlap, depth order changes the static
+composite not at all. It only affects the parallax preview. In the restaurant image,
+the floor (median depth 0.3059) is nearer than the chair (0.2980), and the chair is
+behind the floor in the order. We have no ground truth to say whether this is right.
 
 \section{Limitations and Future Work}
 \label{sec:limits}
 
 \begin{itemize}
-  \item \textbf{Scope of evaluation.} One image has been measured. The batch runner
-    evaluates more, but there is no ground-truth layer annotation, so the metrics measure
-    only re-composition fidelity, not semantic or depth accuracy.
+  \item \textbf{Evaluation.} The re-composition metric is exact by construction, so it
+    cannot detect semantic, depth or albedo errors. A meaningful test would need
+    annotated layers (for example, hand-labelled masks for a few images) and an ordering
+    benchmark. Making layers overlap with soft alpha would also make the composite test
+    informative.
   \item \textbf{Depth ordering.} Median depth per layer is coarse. A large layer such as
     the wall can span several depths. Per-pixel ordering, or occlusion-aware layers as in
     Layered Depth Images \cite{shade1998layered}, would be more accurate.
@@ -206,11 +218,12 @@ v3 fix should raise PSNR, but we have not yet measured this, so we do not claim 
 \label{sec:conclusion}
 
 We built a training-free pipeline that turns one photorealistic image into semantic,
-depth-ordered RGBA layers with an approximate albedo/shading split, and checks the
-result by re-composition. Re-composition on one indoor scene gives 23.57\,dB PSNR and
-0.9817 SSIM. The first version left holes from dropped small objects, and the third
-version fixes this with a catch-all layer. Completing the batch evaluation across
-domains is the main remaining work.
+depth-ordered RGBA layers with an approximate albedo/shading split. The first version
+left holes from dropped small objects. The final version fixes them with a catch-all
+layer, so the layers cover every pixel and the re-composition reproduces the input
+exactly. This confirms that the export is lossless, but it is not evidence of layer
+quality. Evaluating semantic and depth accuracy against annotated layers is the main
+remaining work.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
