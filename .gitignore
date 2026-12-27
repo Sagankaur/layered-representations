@@ -11,3 +11,12 @@ report/*.blg
 report/*.fdb_latexmk
 report/*.fls
 report/*.out
+
+# Local-only material: not published
+.kaggle/
+# Nested course-notes repo (separate git history)
+dlcv-notes/
+# Course material, original copies and archives kept out of the repo
+local-copies/
+# Kaggle run log
+kaggle-output/
